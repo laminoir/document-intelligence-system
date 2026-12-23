@@ -1,4 +1,4 @@
-# Not tested on the development machine, which has no Docker. The tested way to run is scripts/run.py.
+# Built and started by .github/workflows/tests.yml with DOCINTEL_EXTRACTOR=rules. On a Mac, scripts/run.py is much faster: containers cannot use its GPU.
 # Needs .env with DOCINTEL_SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD and POSTGRES_PASSWORD.
 x-app: &app
   build: .
