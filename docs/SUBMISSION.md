@@ -6,15 +6,17 @@ The company receives thousands of invoices, receipts and spreadsheets a day. Peo
 
 I built a working system that does this from upload to export. Its main idea: **reading a document is not enough; the company has to know which results it can use without looking.** So every value keeps its place in the document, is tested by something other than the AI that produced it, and goes to a person with a stated reason when a test fails.
 
-**Result on 60 new synthetic invoices with unfamiliar layouts:** using the AI's answers directly, 30% of invoices contained a wrong value that nobody was told about. With all checks, 37% of invoices passed without review, and 3 of those 22 (14%) were wrong. All 19 planted faults were caught. I fixed the causes and measured twice more, each time on 60 new invoices. With the submitted version, 28% passed, **none of those 17 was wrong**, and all 19 faults were caught. Seventeen is a small sample: the true error rate could still be as high as 18%. No real invoices were available, so these are signs of how the system behaves, not a promise. All 62 files were processed; a typical invoice took about 10 seconds on one Apple M4 computer.
+**Result on 60 new synthetic invoices with unfamiliar layouts:** using the AI's answers directly, 30% of invoices contained a wrong value that nobody was told about. With all checks, 37% of invoices passed without review, and 3 of those 22 (14%) were wrong. All 19 planted faults were caught. I fixed the causes and measured twice more, each time on 60 new invoices. With the submitted version, 28% passed, **none of those 17 was wrong**, and all 19 faults were caught. Seventeen is a small sample: the true error rate could still be as high as 18%.
+
+**What this does not show.** No file failed, but only 33 of those 60 invoices (55%) were completely right, item rows included. The system's strength is knowing which ones they are not, so it reduces checking; it does not end it. No real invoices were available, so these are signs of how the system behaves, not a promise. A typical invoice took about 10 seconds on one Apple M4 computer.
 
 ## 2. The problem behind the task
 
-**Typing is the visible cost. Checking is the larger one.** If a system reads 97% of values correctly but does not say which 3% are wrong, someone must still check all of them. With eight header values per invoice and 97% per value, only 0.97⁸ ≈ 78% of invoices are fully right (assuming errors are independent). One invoice in five has an error, and nobody knows which.
+**Automating the typing does not remove the checking.** If a system reads 97% of values correctly but does not say which 3% are wrong, someone must still check all of them. With eight header values per invoice and 97% per value, only 0.97⁸ ≈ 78% of invoices are fully right (assuming errors are independent). One invoice in five has an error, and nobody knows which.
 
 That leads to three design rules:
 
-1. A value the system is unsure of must say so. An empty field costs a minute; a wrong payment costs much more.
+1. A value the system is unsure of must say so. An empty field is seen and filled in; a wrong value may be paid before anyone notices.
 2. The reviewer needs the reason and the place, not only a warning.
 3. Two numbers must be reported together: how many invoices pass without review, and how many of those are wrong. Either one alone can be made to look good.
 
@@ -23,7 +25,7 @@ That leads to three design rules:
 | Open point | Assumption | What changes if it is wrong |
 |---|---|---|
 | "PDF pages are approximately 1000 pages": per file or per day? | Per file, the harder case; files up to 2,000 pages are accepted | If per day, the system is already larger than needed |
-| What does "PDF–Excel cross verification" compare? | Invoices: number, date, supplier, customer, currency, subtotal, tax and total | Comparing line by line across files would be new work |
+| What does "PDF–Excel cross verification" compare? | The same invoice in two places: date, supplier, customer, currency, amounts and every item row. A ledger has no item rows, so there only the first group is compared, and the page says so. | Matching an invoice to a purchase order or delivery note would need rules for partial deliveries |
 | Languages | English, with European and South Asian number and date formats | Other scripts need another OCR language file and new labels |
 | Who approves payments? | Another system. This one ends at checked data and export | – |
 
@@ -56,7 +58,7 @@ A document is opened, read page by page, split into invoices, extracted, checked
 | 5. Metadata, text, results, errors, history; keyword and semantic search | `db.py`, `search.py` |
 | 6. Upload, progress, inspection, errors, correction, search | `frontend/src` |
 | 7. Tests and measured evaluation | [TEST_RESULTS.md](TEST_RESULTS.md), [EVALUATION.md](EVALUATION.md) |
-| PDF–PDF and PDF–Excel cross-verification | `compare.py`, **Compare** page |
+| PDF–PDF and PDF–Excel cross-verification | `compare.py`, **Compare** page; measured in section 7 of [EVALUATION.md](EVALUATION.md) |
 | Security | "Security" in ARCHITECTURE.md |
 
 ### The nine deliverables
@@ -70,22 +72,23 @@ A document is opened, read page by page, split into invoices, extracted, checked
 | 5. PDF, image, Excel and CSV pipelines | `readers.py`, `ocr.py`, `tables.py`, `pipeline.py` |
 | 6. Tests and results | `backend/tests`, `frontend/src/app.test.tsx`, [TEST_RESULTS.md](TEST_RESULTS.md) |
 | 7. Evaluation with measured metrics | [EVALUATION.md](EVALUATION.md), raw results in `eval/results` |
-| 8. Recorded walkthrough | [Video in Google Drive](https://drive.google.com/file/d/1hUuDj-sGwBdbsrBYYUBf-rucSe7y9ScC/view) |
+| 8. Recorded walkthrough | [Video in Google Drive](https://drive.google.com/file/d/1hUuDj-sGwBdbsrBYYUBf-rucSe7y9ScC/view), recorded before item rows were added to the comparison |
 | 9. Prompts and AI disclosure | [AI_USE.md](AI_USE.md) |
 
 ## 5. What the measurements changed
 
-Details are in [EVALUATION.md](EVALUATION.md). Three findings changed the design:
+Details are in [EVALUATION.md](EVALUATION.md). Four findings changed the design:
 
 - **A bigger role for plain code.** The 4B model often left table numbers empty. Code reads tables that add up, which was more accurate and cut the AI time from about 16 to 10 seconds.
 - **Names needed a check of their own.** Arithmetic protects amounts, but not the supplier. Text hidden in two test PDFs changed the supplier, and both passed. Now the supplier is compared with the letterhead.
 - **Safety costs review time.** That comparison stopped the wrong suppliers but also sent 6 of 60 invoices to a person although nothing was wrong with them (last run). Whether this is worth it depends on what a wrong payment costs, so it should be the company's decision.
+- **Equal totals do not mean equal invoices.** Two chairs at 100 and four at 50 have the same total. Comparing header values found 3 of 15 planted differences between two files; comparing item rows as well found 11, with no false alarm in 15 unchanged pairs. The other 4 could not be paired because a number or supplier was misread, and were listed as unmatched.
 
 A 1% error rate among passed invoices is not claimed. Showing it would take about 300 passed invoices without an error.
 
 ## 6. Where it stops
 
-One Apple M4 computer can process about 7,400 invoices a day. Reading is fast (about 430 scanned pages a minute). The AI step is the limit. If "thousands of documents" means thousands of 1,000-page files, that step needs a hosted model or GPU servers. The rest of the design stays as it is.
+One Apple M4 computer can process about 7,400 invoices a day, calculated from the measured time per invoice. Reading is fast (about 430 scanned pages a minute). The AI step is the limit. If "thousands of documents" means thousands of 1,000-page files, that step needs a hosted model or GPU servers. The rest of the design stays as it is.
 
 ## 7. Bringing it into the company
 
@@ -108,7 +111,7 @@ The weeks are my planning estimate, not a measurement. The limit in step 2 is th
 
 | Risk | What reduces it | What remains |
 |---|---|---|
-| A wrong value passes | Independent checks, weekly sample | Names and dates have fewer checks than amounts |
+| A wrong value passes | Independent checks, weekly sample | Names and dates have fewer checks than amounts. Currency and item rows on scans get no second reading; one wrong row passed in the first test. |
 | Reviewers approve without looking | Specific reasons; the place is highlighted | No measure of it yet; planted test cases would show it |
 | Too many flags | Two kinds of issue: "review" and "note" | Poor scans are flagged often, on purpose |
 | Real suppliers differ from my test files | Evaluation script for real files | Unknown until step 1 is done |
@@ -119,8 +122,8 @@ The weeks are my planning estimate, not a measurement. The limit in step 2 is th
 1. Real labeled documents. Nothing else would teach more.
 2. A stronger model for names and invoice numbers, and a better reader for poor scans: the weakest parts today.
 3. Supplier history: a new bank account or an unusual amount is a strong sign of error or fraud.
-4. Matching line items across files.
+4. Suggesting likely pairs to a person when the number or supplier differs slightly between two files. Unpaired files caused every miss in cross-verification.
 
 ## 10. Disclosure
 
-This project was built with extensive help from Claude Code: analysis, code, tests and documents. Details and prompts are in [AI_USE.md](AI_USE.md). Not tested: the live Claude API, Docker, and any real company document.
+This project was built with extensive help from Claude Code: analysis, code, tests and documents. Details and prompts are in [AI_USE.md](AI_USE.md). Not tested: the live Claude API, the AI model inside Docker, and any real company document.

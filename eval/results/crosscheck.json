@@ -1,0 +1,497 @@
+{
+ "summary": {
+  "model": "Qwen3-4B-Q4_K_M.gguf",
+  "seed": 202,
+  "pairs": 30,
+  "paired": 25,
+  "rows_compared": 25,
+  "planted": 15,
+  "found": 11,
+  "found_comparing_header_values_only": 3,
+  "unchanged": 15,
+  "unchanged_reported_different": 0,
+  "of_those_already_in_review": 0,
+  "seconds": 652
+ },
+ "pairs": [
+  {
+   "pair": 0,
+   "against": "xlsx",
+   "scan": false,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 1,
+   "against": "xlsx",
+   "scan": false,
+   "planted": "same_total",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "quantity",
+     "3",
+     "6"
+    ],
+    [
+     "line_items",
+     "unit_price",
+     "68.04",
+     "34.02"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 2,
+   "against": "pdf",
+   "scan": false,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 3,
+   "against": "pdf",
+   "scan": false,
+   "planted": "row_removed",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "row",
+     "1 \u00d7 24.40 = 24.40",
+     null
+    ]
+   ],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 4,
+   "against": "xlsx",
+   "scan": true,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 5,
+   "against": "xlsx",
+   "scan": true,
+   "planted": "total",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": true,
+   "reported": [
+    [
+     "total",
+     null,
+     "1175.07",
+     "1265.07"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 6,
+   "against": "pdf",
+   "scan": true,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 7,
+   "against": "pdf",
+   "scan": true,
+   "planted": "date",
+   "paired": false,
+   "rows_compared": false,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 8,
+   "against": "xlsx",
+   "scan": false,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 9,
+   "against": "xlsx",
+   "scan": false,
+   "planted": "item_swapped",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "description",
+     "Stainless bolt set",
+     "Standing desk frame"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 10,
+   "against": "pdf",
+   "scan": false,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 11,
+   "against": "pdf",
+   "scan": false,
+   "planted": "same_total",
+   "paired": false,
+   "rows_compared": false,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 12,
+   "against": "xlsx",
+   "scan": true,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 13,
+   "against": "xlsx",
+   "scan": true,
+   "planted": "row_removed",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "row",
+     "1 \u00d7 17.06 = 17.06",
+     null
+    ]
+   ],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 14,
+   "against": "pdf",
+   "scan": true,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 15,
+   "against": "pdf",
+   "scan": true,
+   "planted": "total",
+   "paired": false,
+   "rows_compared": false,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 16,
+   "against": "xlsx",
+   "scan": false,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 17,
+   "against": "xlsx",
+   "scan": false,
+   "planted": "date",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": true,
+   "reported": [
+    [
+     "invoice_date",
+     null,
+     "2026-01-30",
+     "2026-01-31"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 18,
+   "against": "pdf",
+   "scan": false,
+   "planted": null,
+   "paired": false,
+   "rows_compared": false,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 19,
+   "against": "pdf",
+   "scan": false,
+   "planted": "item_swapped",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "description",
+     "HDMI cable 2 m",
+     "Virtual server, monthly"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 20,
+   "against": "xlsx",
+   "scan": true,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 21,
+   "against": "xlsx",
+   "scan": true,
+   "planted": "same_total",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "quantity",
+     "12",
+     "24"
+    ],
+    [
+     "line_items",
+     "unit_price",
+     "463.30",
+     "231.65"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 22,
+   "against": "pdf",
+   "scan": true,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 23,
+   "against": "pdf",
+   "scan": true,
+   "planted": "row_removed",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "row",
+     "4 \u00d7 20.22 = 80.88",
+     null
+    ]
+   ],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 24,
+   "against": "xlsx",
+   "scan": false,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 25,
+   "against": "xlsx",
+   "scan": false,
+   "planted": "total",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": true,
+   "reported": [
+    [
+     "total",
+     null,
+     "1065.07",
+     "1155.07"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 26,
+   "against": "pdf",
+   "scan": false,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 27,
+   "against": "pdf",
+   "scan": false,
+   "planted": "date",
+   "paired": false,
+   "rows_compared": false,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": true
+  },
+  {
+   "pair": 28,
+   "against": "xlsx",
+   "scan": true,
+   "planted": null,
+   "paired": true,
+   "rows_compared": true,
+   "found": false,
+   "found_without_rows": false,
+   "reported": [],
+   "not_compared": [],
+   "to_review": false
+  },
+  {
+   "pair": 29,
+   "against": "xlsx",
+   "scan": true,
+   "planted": "item_swapped",
+   "paired": true,
+   "rows_compared": true,
+   "found": true,
+   "found_without_rows": false,
+   "reported": [
+    [
+     "line_items",
+     "description",
+     "Projector lamp",
+     "Lunch buffet per guest"
+    ]
+   ],
+   "not_compared": [],
+   "to_review": false
+  }
+ ]
+}

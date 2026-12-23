@@ -34,7 +34,7 @@ flowchart TB
 
 ## The checks
 
-Asking a model how sure it is gives another model output, not evidence. Each value is tested by something that can disagree with it:
+Asking a model how sure it is gives another model output, not evidence. Values are tested by something that can disagree with them:
 
 | Check | What it catches | What it cannot catch |
 |---|---|---|
@@ -44,7 +44,7 @@ Asking a model how sure it is gives another model output, not evidence. Each val
 | Rows, subtotal, tax and total must agree | Misread or misplaced amounts; genuine invoice errors | Errors in names, dates and numbers |
 | A date or currency with two meanings is not guessed | 03/04/2026; a bare "$" | – |
 
-The interface says "Checks passed", not "verified", because the last column is not empty.
+Not every value gets every check. On scans, the currency and the numbers in item rows get no second reading; rows are protected only by the arithmetic. The interface says "Checks passed", not "verified", for this reason.
 
 An issue is labelled **May be misread**, **Invoice looks wrong** or **May be a duplicate**. The first asks the reviewer to look at the scan, the second to contact the supplier, the third to open the earlier invoice.
 
@@ -158,6 +158,7 @@ Money is `numeric(18,2)` in the database and text in JSON, never a floating-poin
 | Stolen session, forged requests | httpOnly SameSite=Strict cookie, required custom header, content security policy |
 | Harmful uploads | Type decided by content, not name; limits on size, pages, pixels and unpacked size; random stored names |
 | Instructions hidden in a document | The model has no tools and can only fill a fixed form; its answers must pass the same checks |
+| Known holes in libraries | npm audit reports none. pip-audit reports one, in Pillow (CVE-2026-137940, no fixed version on 23 December 2026). It is in ImageMath, which this code never calls. |
 | Formulas in exported CSV | Cells starting with `=`, `+`, `-`, `@` are neutralized |
 | Data leaving the company | Default model, OCR and search run locally. With the Claude option, invoice text goes to Anthropic. |
 

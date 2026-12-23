@@ -35,7 +35,23 @@ To try it without the 2.5 GB model, use `python scripts/get_models.py --without-
 
 To use Claude, set `DOCINTEL_EXTRACTOR=anthropic` and provide credentials: `ant auth login   # or set ANTHROPIC_API_KEY`, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart. This path is tested against a fake server only, not the live service.
 
-`docker-compose.yml` is included, but it has not been tested because the development machine has no Docker.
+### With Docker
+
+Create `.env` with `DOCINTEL_SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `POSTGRES_PASSWORD`. Then:
+
+```bash
+docker compose build
+```
+
+```bash
+docker compose run --rm models
+```
+
+```bash
+docker compose up -d
+```
+
+GitHub Actions builds and starts this setup on every push, signs in, processes two CSV files and compares them. That run uses label matching; the local AI model and scans have not been tried inside Docker.
 
 ### Sample files
 
@@ -69,6 +85,10 @@ python -m eval.scale && python -m eval.scale --scanned --pages 60
 
 ```bash
 python -m eval.search_quality
+```
+
+```bash
+python -m eval.crosscheck --seed 202
 ```
 
 The second command checks the real language model, the third the browser interface. The fourth takes about 25 minutes on an M4. The run on the submitted version (held-out 3) uses `--seed 101 --name heldout3` to generate and `--split heldout3 --quick` to measure. To measure your own invoices, see [eval/real](eval/real/README.md).
