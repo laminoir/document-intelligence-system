@@ -109,4 +109,4 @@ The weeks are my planning estimate, not a measurement. The limit in step 2 is th
 
 ## 10. Disclosure
 
-This project was built with extensive help from Claude Code: analysis, code, tests and documents. Details and prompts are in [AI_USE.md](AI_USE.md). Not tested: the live Claude API, Docker, and any real company document. The walkthrough video has a [script](WALKTHROUGH.md) and must be recorded by the applicant.
+This project was built with extensive help from Claude Code: analysis, code, tests and documents. Details and prompts are in [AI_USE.md](AI_USE.md). Not tested: the live Claude API, Docker, and any real company document.
