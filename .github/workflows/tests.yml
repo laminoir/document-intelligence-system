@@ -30,7 +30,7 @@ jobs:
           secret() { python3 -c "import secrets; print(secrets.token_hex(24))"; }
           printf 'DOCINTEL_SECRET_KEY=%s\nADMIN_EMAIL=admin@example.com\nADMIN_PASSWORD=%s\nPOSTGRES_PASSWORD=%s\nDOCINTEL_EXTRACTOR=rules\n' "$(secret)" "$(secret)" "$(secret)" > .env
       - run: docker compose build
-      - run: mkdir -p models && chmod 777 models && docker compose run --rm --no-deps -v ./models:/app/models api python scripts/get_models.py --without-llm
+      - run: docker compose run --rm models python scripts/get_models.py --without-llm
       - run: docker compose up -d
       - run: python3 scripts/smoke_test.py
       - if: failure()

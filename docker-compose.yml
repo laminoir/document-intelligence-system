@@ -9,6 +9,13 @@ x-app: &app
   depends_on: {db: {condition: service_healthy}}
   restart: unless-stopped
 services:
+  models:  # run once: docker compose run --rm models
+    <<: *app
+    profiles: [setup]
+    user: root  # the folder belongs to the host
+    depends_on: []
+    volumes: ["./models:/app/models"]
+    command: python scripts/get_models.py
   db:
     image: pgvector/pgvector:pg16
     environment: {POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"}
