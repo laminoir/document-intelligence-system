@@ -1,10 +1,12 @@
 """Cross-check two sources: PDF against PDF, or PDF against spreadsheet."""
 from collections import defaultdict
 from decimal import Decimal
+from difflib import SequenceMatcher
 
 from .values import key, name_key
 
 FIELDS = ("invoice_date", "supplier_name", "customer_name", "currency", "subtotal", "tax", "total")
+ROW_NUMBERS = ("quantity", "unit_price", "amount")
 
 
 def brief(inv) -> dict:
@@ -40,6 +42,56 @@ def differences(a, b, tolerance: Decimal) -> list[dict]:
     return out
 
 
+def rows(inv) -> list[dict]:
+    num = lambda v: Decimal(v) if v is not None else None
+    return [{"d": i.get("description") or "", **{k: num(i.get(k)) for k in ROW_NUMBERS}} for i in inv.line_items or []]
+
+
+def row_text(r) -> str:
+    q, u, a = (f"{r[k].normalize():f}" if k == "quantity" and r[k] is not None else str(r[k] if r[k] is not None else "?") for k in ROW_NUMBERS)
+    return f"{q} × {u} = {a}"
+
+
+def row_differences(a, b, tolerance: Decimal) -> list[dict] | None:
+    """Compare item rows. None means that one side lists no rows, as in a ledger, so nothing was compared.
+
+    Rows may be in another order and a scan may misspell a word, so each row is paired with the free row that
+    is most like it: same words first, then nearly the same words, then the same three numbers."""
+    xs, ys = rows(a), rows(b)
+    if not xs or not ys:
+        return None
+
+    def same(x, y, k):
+        return x[k] is None or y[k] is None or abs(x[k] - y[k]) <= (0 if k == "quantity" else tolerance)
+
+    def likeness(x, y):
+        words = 1.0 if key(x["d"]) == key(y["d"]) else SequenceMatcher(None, key(x["d"]), key(y["d"])).ratio()
+        numbers = sum(x[k] is not None and x[k] == y[k] for k in ROW_NUMBERS)
+        return (words, numbers) if words >= 0.85 else (0.5, numbers) if numbers == 3 else None
+
+    options = sorted(((l, -i, -j) for i, x in enumerate(xs) for j, y in enumerate(ys) if (l := likeness(x, y))), reverse=True)
+    pairs = {}
+    for _, i, j in options:
+        if -i not in pairs and -j not in pairs.values():
+            pairs[-i] = -j
+    out = []
+    add = lambda row, part, x, y: out.append({"field": "line_items", "row": row, "part": part, "a": x, "b": y, "kind": "different"})
+    for i, x in enumerate(xs):
+        if i not in pairs:
+            add(x["d"], "row", row_text(x), None)
+            continue
+        y = ys[pairs[i]]
+        if likeness(x, y)[0] == 0.5:
+            add(x["d"], "description", x["d"], y["d"])
+        for k in ROW_NUMBERS:
+            if not same(x, y, k):
+                add(x["d"], k, *(f"{v.normalize():f}" if k == "quantity" else str(v.quantize(Decimal("0.01")) if v == v.quantize(Decimal("0.01")) else v) for v in (x[k], y[k])))
+    for j, y in enumerate(ys):
+        if j not in pairs.values():
+            add(y["d"], "row", None, row_text(y))
+    return out
+
+
 def compare(left: list, right: list, tolerance=Decimal("0.01")) -> dict:
     """Pair by invoice number and supplier, then by total and date for the rest. A number that appears more
     than once on a side cannot be paired safely, so it is listed for a person."""
@@ -52,9 +104,11 @@ def compare(left: list, right: list, tolerance=Decimal("0.01")) -> dict:
             (groups[side][k] if k else rest[side]).append(inv)
 
     def record(a, b, by):
-        d = differences(a, b, tolerance)
+        d, by_row = differences(a, b, tolerance), row_differences(a, b, tolerance)
+        d += by_row or []
         real = any(x["kind"] == "different" for x in d)
-        out["different" if real else "matched"].append({"a": brief(a), "b": brief(b), "paired_by": by, "differences": d})
+        out["different" if real else "matched"].append({"a": brief(a), "b": brief(b), "paired_by": by, "differences": d,
+                                                        "rows_compared": by_row is not None})
 
     for k in groups[0].keys() | groups[1].keys():
         xs, ys = groups[0].get(k, []), groups[1].get(k, [])

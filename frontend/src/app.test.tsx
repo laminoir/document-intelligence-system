@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import Compare from "./Compare";
 import Documents from "./Documents";
 import InvoicePage from "./InvoicePage";
 import InvoiceTable from "./InvoiceTable";
@@ -85,4 +86,25 @@ test("several files go up in one request, and a refused file is named with the r
   expect(screen.getByText(/1 of 2 files accepted/)).toBeTruthy();
   expect(screen.getByText(/This file type is not supported/)).toBeTruthy();
   expect(calls.find((c) => c.method === "POST")!.body.getAll("files").map((f: File) => f.name)).toEqual(["a.pdf", "notes.txt"]);
+});
+
+test("the comparison names the item row that differs and says what a match did not cover", async () => {
+  const side = (id: string) => ({ id, invoice_number: id, supplier_name: "North", currency: "EUR", total: "60.00" });
+  const row = { field: "line_items", row: "Oak desk", part: "quantity", a: "2", b: "3", kind: "different" };
+  const tax = { field: "tax", a: "10.00", b: null, kind: "missing" };
+  reply = (url) => url.includes("/compare")
+    ? { body: { matched: [{ a: side("M-1"), b: side("M-1b"), paired_by: "number", differences: [tax], rows_compared: false }],
+        different: [{ a: side("D-1"), b: side("D-1b"), paired_by: "number", differences: [row], rows_compared: true }],
+        only_a: [], only_b: [], unclear: [], summary: { matched: 1, different: 1, only_a: 0, only_b: 0, unclear: 0 } } }
+    : { body: { items: [{ id: "a", filename: "a.pdf", status: "done" }, { id: "b", filename: "b.xlsx", status: "done" }] } };
+  render(<Compare />);
+  for (const [label, value] of [["Source A", "a"], ["Source B", "b"]]) {
+    const list = (await screen.findByLabelText(label)) as HTMLSelectElement;
+    await waitFor(() => expect(list.options.length).toBe(2));
+    [...list.options].forEach((o) => { o.selected = o.value === value; });
+    fireEvent.change(list);
+  }
+  fireEvent.click(button("Compare"));
+  await screen.findByText("Item “Oak desk”: quantity");
+  expect(screen.getByText("tax (not in B), item rows")).toBeTruthy();
 });

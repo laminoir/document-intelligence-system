@@ -95,7 +95,7 @@ def open_image(path: Path) -> Image.Image:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            return Image.open(path)
+            return Image.open(path, formats=("JPEG", "PNG", "TIFF"))  # no other parser sees an upload
     except (Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise DocumentError("too_large", "The image has too many pixels to process safely.")
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError):

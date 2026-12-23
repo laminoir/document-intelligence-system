@@ -76,7 +76,7 @@ def test_person_can_set_the_page_ranges(pdf, tmp_file):
 # ---- cross-verification
 def inv(number, total="10.00", supplier="North Ltd", day=date(2026, 3, 1), **kw):
     d = dict(id=number, document_id="d", page_from=1, invoice_number=number, supplier_name=supplier, customer_name=None, currency="EUR",
-             subtotal=None, tax=None, total=Decimal(total), invoice_date=day, status="passed") | kw
+             subtotal=None, tax=None, total=Decimal(total), invoice_date=day, status="passed", line_items=[]) | kw
     return SimpleNamespace(**d)
 
 
@@ -93,6 +93,43 @@ def test_compare_two_sources():
 def test_compare_does_not_guess_between_repeated_numbers():
     r = compare([inv("1"), inv("1", "11.00")], [inv("1")])
     assert r["summary"]["unclear"] == 1 and r["summary"]["matched"] == 0
+
+
+def items(*rows):
+    return [dict(zip(("description", "quantity", "unit_price", "amount"), r)) for r in rows]
+
+
+def row_diffs(a, b):
+    r = compare([inv("1", line_items=items(*a))], [inv("1", line_items=items(*b))])
+    (p,) = r["matched"] + r["different"]
+    return [(d["row"], d["part"], d["a"], d["b"]) for d in p["differences"] if d["field"] == "line_items"], p
+
+
+DESK, LAMP = ("Oak desk", "2", "30.00", "60.00"), ("Lamp", "1", "10.00", "10.00")
+
+
+def test_rows_are_compared_even_when_the_totals_agree():
+    # 2 x 30 and 3 x 20 give the same 60.00, so comparing totals alone would call this a match.
+    assert row_diffs([DESK, LAMP], [LAMP, ("Oak desk", "3", "20.00", "60.00")])[0] == [
+        ("Oak desk", "quantity", "2", "3"), ("Oak desk", "unit_price", "30.00", "20.00")]
+
+
+def test_rows_in_another_order_or_with_a_misread_letter_still_match():
+    assert row_diffs([DESK, LAMP], [LAMP, ("Oak desk", "2.0", "30.00", "60.00")])[0] == []
+    assert row_diffs([("Laser toner cartridge", "1", "5.00", "5.00")], [("Laser toner cartrldge", "1", "5.00", "5.00")])[0] == []
+
+
+def test_added_removed_repeated_and_swapped_rows():
+    assert row_diffs([DESK, LAMP], [DESK])[0] == [("Lamp", "row", "1 × 10.00 = 10.00", None)]
+    assert row_diffs([DESK], [DESK, DESK])[0] == [("Oak desk", "row", None, "2 × 30.00 = 60.00")]
+    assert row_diffs([LAMP], [("Chair", "1", "10.00", "10.00")])[0] == [("Lamp", "description", "Lamp", "Chair")]
+
+
+def test_what_could_not_be_compared_is_said():
+    d, p = row_diffs([DESK], [])  # a ledger lists no rows
+    assert d == [] and p["rows_compared"] is False
+    r = compare([inv("1", tax=Decimal("2.00"))], [inv("1")])
+    assert r["matched"][0]["differences"] == [{"field": "tax", "a": "2.00", "b": None, "kind": "missing"}]
 
 
 def test_same_number_from_different_suppliers_is_not_a_match():
