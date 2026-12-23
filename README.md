@@ -7,7 +7,7 @@ Reads invoices and receipts from PDF, JPG, PNG, TIFF, XLSX, XLS and CSV files, c
 - [Architecture and database](docs/ARCHITECTURE.md)
 - [Test results](docs/TEST_RESULTS.md)
 - [Prompts and AI use](docs/AI_USE.md)
-- [Walkthrough script](docs/WALKTHROUGH.md). Recording: *link to be added by the applicant*
+- [Walkthrough video (6 minutes) and report as PDF](https://drive.google.com/drive/folders/1Jcpn3ZNYZ8CVy1QUbEv0Ap5pOPBJb9dh)
 
 ## Run it
 
