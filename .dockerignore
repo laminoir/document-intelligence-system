@@ -1,0 +1,8 @@
+.venv
+**/node_modules
+models
+data
+.env
+.git
+eval/out
+frontend/dist

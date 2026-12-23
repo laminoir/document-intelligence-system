@@ -1,0 +1,28 @@
+# Not tested on the development machine, which has no Docker. The tested way to run is scripts/run.py.
+# Needs .env with DOCINTEL_SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD and POSTGRES_PASSWORD.
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DOCINTEL_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+  volumes: ["files:/app/data", "./models:/app/models:ro"]
+  depends_on: {db: {condition: service_healthy}}
+  restart: unless-stopped
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"}
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "postgres"], interval: 3s, retries: 20}
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    command: sh -c "python scripts/create_admin.py && uvicorn app.api:app --host 0.0.0.0 --port 8000"
+  reader:
+    <<: *app
+    command: python -m app.worker prepare,pages,assemble
+    deploy: {replicas: 4}
+  extractor:
+    <<: *app
+    command: python -m app.worker extract
+volumes: {pg: {}, files: {}}
