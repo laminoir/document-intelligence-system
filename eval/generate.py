@@ -299,9 +299,9 @@ def public(t: dict) -> dict:
     return {k: v for k, v in t.items() if not k.startswith("_")}
 
 
-def generate(split: str, count: int, seed: int) -> Path:
+def generate(split: str, count: int, seed: int, name: str | None = None) -> Path:
     rng = random.Random(f"{split}-{seed}")
-    out = OUT / split
+    out = OUT / (name or split)
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*"):
         old.unlink()  # this folder holds only files made by this script
@@ -354,5 +354,6 @@ if __name__ == "__main__":
     ap.add_argument("--split", choices=["dev", "test"], default="dev")
     ap.add_argument("--count", type=int, default=24)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--name", help="folder under eval/out; default is the split")
     a = ap.parse_args()
-    print(generate(a.split, a.count, a.seed))
+    print(generate(a.split, a.count, a.seed, a.name))

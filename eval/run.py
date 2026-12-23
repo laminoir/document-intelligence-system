@@ -70,7 +70,7 @@ def wilson(k, n):
     return (max(0, (m - s) / (1 + z * z / n)), min(1, (m + s) / (1 + z * z / n)))
 
 
-def run(split, limit=None):
+def run(split, limit=None, quick=False):
     labels = json.loads((OUT / split / "labels.json").read_text())[:limit]
     cache_file = OUT / f"cache-{split}.json"
     cache = json.loads(cache_file.read_text()) if cache_file.exists() else {}
@@ -128,7 +128,7 @@ def run(split, limit=None):
                     # The plain AI arm also reads the table with the model. Its answer is cached and timed apart.
                     t1 = time.perf_counter()
                     try:
-                        plain, _ = ex.extract(lines, hit, put, read_table=False)
+                        plain = raw if quick else ex.extract(lines, hit, put, read_table=False)[0]
                     except ex.ExtractionFailed:
                         plain = {"items": []}
                     k, spent = f"plain:{path.name}:{ex.PROMPT_VERSION}", time.perf_counter() - t1
@@ -224,9 +224,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="dev")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--quick", action="store_true", help="do not ask the AI again without the table reader; the two AI-only versions are then not meaningful")
     ap.add_argument("--errors", action="store_true")
     a = ap.parse_args()
-    rows, docs = run(a.split, a.limit)
+    rows, docs = run(a.split, a.limit, a.quick)
     s = summarise(rows, docs)
     s["model"], s["prompt_version"] = ex.model_name(), ex.PROMPT_VERSION
     (OUT / f"results-{a.split}.json").write_text(json.dumps({"summary": s, "rows": rows, "documents": docs}, indent=1))

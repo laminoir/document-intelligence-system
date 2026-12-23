@@ -4,6 +4,7 @@ Workers claim jobs with FOR UPDATE SKIP LOCKED, so no two workers take the same 
 if a worker dies, the lease runs out and another worker takes the job. Creating a job and saving the work
 that led to it happen in one transaction, which a separate queue such as Redis could not promise.
 """
+import os
 import threading
 import uuid
 from datetime import timedelta
@@ -27,7 +28,7 @@ def add(s, document_id, kind, **payload):
 
 
 def claim(kinds: list[str]):
-    worker = uuid.uuid4().hex
+    worker = f"{os.getpid()}-{uuid.uuid4().hex}"
     with session() as s:
         row = s.execute(CLAIM, dict(w=worker, lease=settings().lease_seconds, kinds=kinds)).first()
         s.commit()

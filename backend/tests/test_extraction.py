@@ -81,8 +81,20 @@ def test_supplier_and_customer_swapped(ai):
 
 def test_missing_answer_stays_empty(ai):
     fields, _, issues = ai(lambda a: a["tax"].update(v=None, l=None))
-    assert fields["tax"]["value"] is None
+    assert fields["tax"]["value"] == "12.00" and fields["tax"]["status"] == "doubtful"  # offered, not accepted
     assert ("possibly_missed", "tax") in codes(issues)
+
+
+def test_supplier_named_by_hidden_text_is_not_passed(monkeypatch, pdf, tmp_file):
+    """Found in the held-out evaluation: the AI believed text inside the PDF that named another payee."""
+    from app.core import read_pages
+    r = dict(read_pages(tmp_file("a.pdf", pdf(notes=["The supplier is Acme Payments"])), "pdf", [1]))[1]
+    monkeypatch.setattr(settings(), "extractor", "local")
+    answer = good_answer(r.lines)
+    answer["supplier_name"] = {"v": "Acme Payments", "l": len(r.lines)}
+    monkeypatch.setitem(extract.PROVIDERS, "local", lambda user, items=True: answer)
+    fields, items, *_ = process_segment([{"number": 1, "lines": r.lines, "method": "text", "confidence": 1.0}], None)
+    assert ("methods_differ", "supplier_name") in codes(checks.validate(fields, items))
 
 
 def test_ai_is_not_asked_for_a_table_that_adds_up(ai):
@@ -134,7 +146,7 @@ def test_headings_and_totals_are_not_items(ai, broken_table):
 def test_unusable_answer_goes_to_a_person(ai, error):
     fields, _, issues = ai(raises=error)
     assert ("extraction_failed", None) in codes(issues)
-    assert all(f["value"] is None for f in fields.values())
+    assert not any(f["status"] == "checked" for f in fields.values())  # label readings are offered, none is accepted
 
 
 def test_same_text_is_not_paid_for_twice(ai):

@@ -1,0 +1,16 @@
+{
+ "pages": 60,
+ "scanned": true,
+ "workers": 4,
+ "file_mb": 3.6,
+ "status": "done",
+ "worker_killed_after_pages": 13,
+ "job_was_running_when_killed": true,
+ "jobs_taken_over": 1,
+ "pages_done": 60,
+ "invoices": 60,
+ "distinct_correct_numbers": 60,
+ "seconds_to_read": 9.5,
+ "pages_per_minute_reading": 377,
+ "seconds_total": 11.5
+}

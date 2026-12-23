@@ -18,6 +18,7 @@ from .values import amounts_in, date_order, key, name_key, parse_amount, parse_c
 
 AMOUNTS = ("subtotal", "discount", "shipping", "tax", "total")
 REQUIRED = ("invoice_number", "invoice_date", "supplier_name", "currency", "total")
+SECOND_OPINION = ("invoice_number", "invoice_date", "supplier_name", "customer_name", "subtotal", "tax", "total")
 EXPECTED = ("customer_name", "subtotal", "tax")  # reported when absent, but many receipts have none
 NAMES = {"invoice_number": "invoice number", "invoice_date": "invoice date", "supplier_name": "supplier",
          "customer_name": "customer"}
@@ -58,8 +59,12 @@ def _field(f, a, lines, places, order, reread, second, evidence):
     raw = str(raw).strip() if raw is not None else None
     opinion = (second or {}).get(f, {}).get("v")
     if not raw:
-        if opinion and f in ("invoice_number", "invoice_date", "subtotal", "tax", "total"):
-            rec["problems"].append(problem("possibly_missed", f"No {label(f)} was extracted, but the document seems to show “{opinion}”."))
+        if not opinion or f not in SECOND_OPINION:
+            return rec
+        # The AI found nothing but the label reader did: offer that value, and have a person confirm it.
+        rec = _field(f, second[f], lines, places, order, reread, None, evidence)
+        rec["problems"].append(problem("possibly_missed", f"The AI found no {label(f)}. “{opinion}” was read from its label or position only."))
+        rec["status"] = "doubtful"
         return rec
     rec["raw"] = raw
 
@@ -107,7 +112,7 @@ def _field(f, a, lines, places, order, reread, second, evidence):
 
     # Scans: compare with a different OCR engine.
     if places[i]["method"] == "ocr" and f != "currency":
-        if f in AMOUNTS + ("invoice_number", "invoice_date"):
+        if f in AMOUNTS + ("invoice_number", "invoice_date", "supplier_name"):
             other = reread(i, seg["b"]) if reread else ""
             if same_reading(f, rec["value"], raw, other, order):
                 rec["checks"].append("A second OCR engine read the same")
@@ -121,11 +126,11 @@ def _field(f, a, lines, places, order, reread, second, evidence):
         near = context(lines, i, seg, raw)
         if rules.DATE_DECOY.search(near) and not re.search(rules.LABELS["invoice_date"], near, re.I):
             rec["problems"].append(problem("wrong_date_label", f"The date is next to “{near.strip()[:40]}”, so it may not be the invoice date."))
-    if opinion and f in ("invoice_number", "invoice_date", "subtotal", "tax", "total"):
+    if opinion and f in SECOND_OPINION:
         if agrees(f, rec["value"], opinion, order):
-            rec["checks"].append("Matches the printed label")
+            rec["checks"].append("Matches the letterhead or label" if f in ("supplier_name", "customer_name") else "Matches the printed label")
         else:
-            rec["problems"].append(problem("methods_differ", f"The AI chose “{raw}” for {label(f)}; the printed labels suggest “{opinion}”.", "conflicting"))
+            rec["problems"].append(problem("methods_differ", f"The AI chose “{raw}” for {label(f)}; its label or position suggests “{opinion}”.", "conflicting"))
     return rec
 
 
@@ -176,8 +181,8 @@ def agrees(f, value, opinion, order):
     if f == "invoice_date":
         d, options = parse_date(opinion, order)
         return d == date.fromisoformat(value) or date.fromisoformat(value) in options
-    a, b = key(value), key(opinion)
-    return a in b or b in a
+    a, b = (name_key(value), name_key(opinion)) if f.endswith("_name") else (key(value), key(opinion))
+    return bool(a and b) and (a in b or b in a)
 
 
 def context(lines, i, seg, raw):

@@ -1,0 +1,33 @@
+{
+ "invoices": 40,
+ "queries": 20,
+ "modes": {
+  "keyword": {
+   "first_result_right": "0/20",
+   "wanted_invoices_in_top_5": "0/24"
+  },
+  "meaning": {
+   "first_result_right": "15/20",
+   "wanted_invoices_in_top_5": "23/24"
+  },
+  "both": {
+   "first_result_right": "15/20",
+   "wanted_invoices_in_top_5": "23/24"
+  }
+ },
+ "misses": [
+  {
+   "query": "computer hardware",
+   "missing": [
+    "ScreenWorld"
+   ],
+   "got": [
+    "Compute Depot",
+    "Inkwell Print",
+    "Bitstream Ltd",
+    "Lingua Plus",
+    "ToolBarn"
+   ]
+  }
+ ]
+}

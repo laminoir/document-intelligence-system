@@ -77,9 +77,16 @@ def main():
                 s.rollback()
                 status = s.scalar(select(Document.status).where(Document.id == id))
                 done = count(Page.document_id == id, Page.status == "done")
-                if not killed and not a.no_kill and done > a.pages * 0.3 and status == "reading":
-                    os.kill(procs[0].pid, signal.SIGKILL)
-                    killed = done
+                if not killed and not a.no_kill and done > a.pages * 0.2 and status == "reading":
+                    # Kill a worker while it holds a job; try again if it finished that job just before.
+                    job = s.execute(select(Job.id, Job.worker).where(Job.status == "running", Job.kind == "pages")).first()
+                    if job:
+                        os.kill(int(job.worker.split("-")[0]), signal.SIGKILL)
+                        time.sleep(0.1)
+                        s.rollback()
+                        if s.scalar(select(Job.status).where(Job.id == job.id)) == "running":
+                            killed = done
+                        start()  # what scripts/run.py does when a worker stops
                 if read_at is None and done == a.pages:
                     read_at = time.perf_counter() - t0
                 if status in ("done", "partial", "failed"):
@@ -89,7 +96,7 @@ def main():
             s.rollback()
             numbers = list(s.scalars(select(Invoice.invoice_number).where(Invoice.document_id == id)))
             r = {"pages": a.pages, "scanned": a.scanned, "workers": a.workers, "file_mb": round(len(data) / 1e6, 1), "status": status,
-                 "worker_killed_after_pages": killed, "jobs_taken_over": count(Job.attempts > 1), "pages_done": count(Page.status == "done"),
+                 "worker_killed_after_pages": killed, "job_was_running_when_killed": killed is not None, "jobs_taken_over": count(Job.attempts > 1), "pages_done": count(Page.status == "done"),
                  "invoices": len(numbers), "distinct_correct_numbers": len(set(numbers) & {f"S-{i + 1:05}" for i in range(a.pages)}),
                  "seconds_to_read": round(read_at, 1) if read_at else None, "pages_per_minute_reading": round(a.pages / read_at * 60) if read_at else None,
                  "seconds_total": round(total, 1)}
