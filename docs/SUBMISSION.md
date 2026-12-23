@@ -59,7 +59,7 @@ A document is opened, read page by page, split into invoices, extracted, checked
 | PDF–PDF and PDF–Excel cross-verification | `compare.py`, **Compare** page |
 | Security | "Security" in ARCHITECTURE.md |
 
-**The nine deliverables**
+### The nine deliverables
 
 | Deliverable | Where |
 |---|---|
