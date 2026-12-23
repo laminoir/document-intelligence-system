@@ -6,7 +6,7 @@ The company receives thousands of invoices, receipts and spreadsheets a day. Peo
 
 I built a working system that does this from upload to export. Its main idea: **reading a document is not enough; the company has to know which results it can use without looking.** So every value keeps its place in the document, is tested by something other than the AI that produced it, and goes to a person with a stated reason when a test fails.
 
-**Result on 60 new synthetic invoices with unfamiliar layouts:** using the AI's answers directly, 30% of invoices contained a wrong value that nobody was told about. With all checks, 37% of invoices passed without review, and 3 of those 22 (14%) were wrong. All 19 planted faults were caught. I then fixed the cause and measured again on 60 new invoices: 32% passed, and 1 of 19 (5%) was wrong. The samples are small and no real invoices were available, so these are signs of how the system behaves, not a promise. All 62 files were processed; a typical invoice took about 10 seconds on one Apple M4 computer.
+**Result on 60 new synthetic invoices with unfamiliar layouts:** using the AI's answers directly, 30% of invoices contained a wrong value that nobody was told about. With all checks, 37% of invoices passed without review, and 3 of those 22 (14%) were wrong. All 19 planted faults were caught. I fixed the causes and measured twice more, each time on 60 new invoices. With the submitted version, 28% passed, **none of those 17 was wrong**, and all 19 faults were caught. Seventeen is a small sample: the true error rate could still be as high as 18%. No real invoices were available, so these are signs of how the system behaves, not a promise. All 62 files were processed; a typical invoice took about 10 seconds on one Apple M4 computer.
 
 ## 2. The problem behind the task
 
@@ -23,7 +23,7 @@ That leads to three design rules:
 | Open point | Assumption | What changes if it is wrong |
 |---|---|---|
 | "PDF pages are approximately 1000 pages": per file or per day? | Per file, the harder case; files up to 2,000 pages are accepted | If per day, the system is already larger than needed |
-| What does "PDF–Excel cross verification" compare? | Invoices: number, supplier, date, subtotal, tax, total | Comparing line by line across files would be new work |
+| What does "PDF–Excel cross verification" compare? | Invoices: number, date, supplier, customer, currency, subtotal, tax and total | Comparing line by line across files would be new work |
 | Languages | English, with European and South Asian number and date formats | Other scripts need another OCR language file and new labels |
 | Who approves payments? | Another system. This one ends at checked data and export | – |
 
@@ -59,15 +59,29 @@ A document is opened, read page by page, split into invoices, extracted, checked
 | PDF–PDF and PDF–Excel cross-verification | `compare.py`, **Compare** page |
 | Security | "Security" in ARCHITECTURE.md |
 
+**The nine deliverables**
+
+| Deliverable | Where |
+|---|---|
+| 1. Git repository | https://github.com/laminoir/document-intelligence-system |
+| 2. README and setup | [README.md](../README.md) |
+| 3. Architecture diagram, database schema | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| 4. Working API and interface | `backend/app`, `frontend/src`; runs locally with one command after setup |
+| 5. PDF, image, Excel and CSV pipelines | `readers.py`, `ocr.py`, `tables.py`, `pipeline.py` |
+| 6. Tests and results | `backend/tests`, `frontend/src/app.test.tsx`, [TEST_RESULTS.md](TEST_RESULTS.md) |
+| 7. Evaluation with measured metrics | [EVALUATION.md](EVALUATION.md), raw results in `eval/results` |
+| 8. Recorded walkthrough | [Video in Google Drive](https://drive.google.com/file/d/1hUuDj-sGwBdbsrBYYUBf-rucSe7y9ScC/view) |
+| 9. Prompts and AI disclosure | [AI_USE.md](AI_USE.md) |
+
 ## 5. What the measurements changed
 
 Details are in [EVALUATION.md](EVALUATION.md). Three findings changed the design:
 
 - **A bigger role for plain code.** The 4B model often left table numbers empty. Code reads tables that add up, which was more accurate and cut the AI time from about 16 to 10 seconds.
 - **Names needed a check of their own.** Arithmetic protects amounts, but not the supplier. Text hidden in two test PDFs changed the supplier, and both passed. Now the supplier is compared with the letterhead.
-- **Safety costs review time.** That comparison stopped the wrong suppliers but also sent 5 of 60 invoices to a person although nothing was wrong with them. Whether this is worth it depends on what a wrong payment costs, so it should be the company's decision.
+- **Safety costs review time.** That comparison stopped the wrong suppliers but also sent 6 of 60 invoices to a person although nothing was wrong with them (last run). Whether this is worth it depends on what a wrong payment costs, so it should be the company's decision.
 
-A 1% error rate among passed invoices is not claimed. Showing it would take several hundred passed invoices without an error.
+A 1% error rate among passed invoices is not claimed. Showing it would take about 300 passed invoices without an error.
 
 ## 6. Where it stops
 
@@ -88,7 +102,7 @@ The weeks are my planning estimate, not a measurement. The limit in step 2 is th
 
 > monthly value = invoices passed without review × minutes saved per invoice × cost per minute − review time for the rest − running cost
 
-*Illustration with invented inputs:* 60,000 invoices a month, half passed, 3 minutes saved on each, 0.25 per minute gives 30,000 × 3 × 0.25 = 22,500 a month before review and running costs. If only a third pass, it is 15,000. The share that passes matters most, which is why the evaluation reports it.
+*Illustration with invented inputs:* 60,000 invoices a month, half passed, 3 minutes saved on each, 0.25 per minute gives 30,000 × 3 × 0.25 = 22,500 a month before review and running costs. At the 28% measured with the submitted version, it is 12,600. The share that passes matters most, which is why the evaluation reports it.
 
 ## 8. Risks
 

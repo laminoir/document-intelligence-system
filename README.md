@@ -56,6 +56,10 @@ python -m pytest -m model
 ```
 
 ```bash
+(cd frontend && npm test)
+```
+
+```bash
 python -m eval.generate --split test --count 60 && python -m eval.run --split test --errors
 ```
 
@@ -67,7 +71,7 @@ python -m eval.scale && python -m eval.scale --scanned --pages 60
 python -m eval.search_quality
 ```
 
-The second command checks the real language model. The third takes about 25 minutes on an M4. To measure your own invoices, see [eval/real](eval/real/README.md).
+The second command checks the real language model, the third the browser interface. The fourth takes about 25 minutes on an M4. The run on the submitted version (held-out 3) uses `--seed 101 --name heldout3` to generate and `--split heldout3 --quick` to measure. To measure your own invoices, see [eval/real](eval/real/README.md).
 
 ## API
 
@@ -103,7 +107,7 @@ backend/app    api, pipeline, jobs, worker      the service
                extract, rules, tables, split    text to fields and rows
                checks, compare, search          validation, cross-checking, search
 backend/tests  automated tests
-frontend/src   React interface
+frontend/src   React interface and its tests
 eval           sample files, accuracy, speed, search quality
 scripts        run.py, get_models.py
 ```

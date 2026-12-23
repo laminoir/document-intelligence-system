@@ -11,6 +11,7 @@ All figures come from running the scripts in this repository on one Apple M4 com
 | Tuning | 24 invoices + 2 spreadsheets of 12 invoices, three page layouts | Finding and fixing problems |
 | Held-out 1 | 60 invoices + 2 spreadsheets of 12 invoices, **three other layouts, other companies** | Main result. The code was committed before these files were made, and run once. |
 | Held-out 2 | Same size, new content, same layouts as held-out 1 | Checking the fix that held-out 1 made necessary |
+| Held-out 3 | Same size, new content, same layouts | Measuring the version that is submitted; nothing was changed after it |
 
 The 60 invoices are 20 digital PDFs, 20 light scans, 10 poor scans and 10 Excel or CSV forms. 19 of them carry a fault that a person must see: a wrong total, a wrong line, no invoice number, a bare "$", or a date with two meanings. Others carry traps: extra dates, or hidden text that tries to instruct the AI.
 
@@ -41,45 +42,50 @@ What this says:
 
 "Values right" counts an unread value as not right, even where refusing was correct, such as a date that has two meanings.
 
-## 3. After the fix: held-out 2
+## 3. After the fixes: held-out 2 and 3
 
 The supplier and customer are now compared with the letterhead and labels, and supplier names on scans get a second OCR reading.
 
-| | Held-out 1, before | Held-out 2, after |
-|---|---|---|
-| Values right | 432/480 (90%) | 453/480 (94%) |
-| Passed without review | 22/60 (37%) | 19/60 (32%) |
-| Of those, with a wrong value | 3 (14%, range 5–33%) | 1 (5%, range 1–25%) |
-| Planted faults missed | 0/19 | 1/19 |
-| All eight values and all rows right, no fault, but still flagged | 0/60 | 5/60 |
+The one that slipped through held-out 2 had no invoice number, and the AI used the purchase order number. A check for this was added, and the result was measured on held-out 3.
 
-The two columns use different documents, and the ranges overlap, so the size of the improvement is uncertain. The hidden-text attack still misled the AI in two files, and both were stopped.
+| | Held-out 1, first version | Held-out 2, names checked | Held-out 3, **submitted version** |
+|---|---|---|---|
+| Values right | 432/480 (90%) | 453/480 (94%) | 446/480 (93%) |
+| Passed without review | 22/60 (37%) | 19/60 (32%) | **17/60 (28%)** |
+| Of those, with a wrong value | 3 (14%, range 5–33%) | 1 (5%, range 1–25%) | **0 (range 0–18%)** |
+| Planted faults missed | 0/19 | 1/19 | **0/19** |
+| Item rows right | 180/191 (94%) | 181/200 (90%) | 203/224 (91%) |
+| All eight values and all rows right, no fault, but still flagged | 0/60 | 5/60 | 6/60 |
+| Files processed | 62 of 62 | 62 of 62 | 62 of 62 |
+| Time per invoice: median / 95% under / longest | 10.2 / 19.0 / 22.2 s | 10.8 / 24.2 / 37.1 s | 9.1 / 18.4 / 20.7 s |
 
-**The cost:** five invoices with nothing wrong went to a person. In each, the AI had missed the supplier, the label reader supplied the right name, and a person has to confirm it.
+The columns use different documents and the ranges overlap, so the size of the improvement is uncertain. "0 wrong" among 17 does not mean "never wrong". In both later sets the hidden text still misled the AI in two files, and all were stopped. In held-out 3 the AI again used a purchase order number once, and the new check stopped it.
 
-The one that slipped through had no invoice number, and the AI used the purchase order number. A check for this was added afterwards. **It is covered by a test but not by the figures above.**
+For comparison, on held-out 3 the AI used as given left 18 of 60 invoices (30%) with an unreported wrong value, and label matching alone left 12 (20%).
+
+**The cost:** fewer invoices pass, and five to six with nothing wrong go to a person. Usually the AI missed the supplier or another value, the label reader supplied the right one, and a person has to confirm it.
 
 ## 4. By value and by type of file
 
-| Value | Held-out 1 | Held-out 2 |
-|---|---|---|
-| Invoice number | 87% | 82% |
-| Invoice date | 93% | 95% |
-| Supplier | 63% | 95% |
-| Customer | 90% | 93% |
-| Currency | 98% | 97% |
-| Subtotal | 97% | 98% |
-| Tax | 93% | 97% |
-| Total | 98% | 98% |
-
-| File type | Values right (1 / 2) | Passed (1 / 2) | Median time (1) |
+| Value | Held-out 1 | Held-out 2 | Held-out 3 |
 |---|---|---|---|
-| Digital PDF, 20 | 91% / 94% | 10 / 7 | 9.7 s |
-| Light scan, 20 | 90% / 94% | 6 / 6 | 10.2 s |
-| Poor scan, 10 | 80% / 90% | 0 / 0 | 15.4 s |
-| Excel or CSV form, 10 | 99% / 100% | 6 / 6 | 9.3 s |
+| Invoice number | 87% | 82% | 77% |
+| Invoice date | 93% | 95% | 95% |
+| Supplier | 63% | 95% | 90% |
+| Customer | 90% | 93% | 93% |
+| Currency | 98% | 97% | 97% |
+| Subtotal | 97% | 98% | 97% |
+| Tax | 93% | 97% | 97% |
+| Total | 98% | 98% | 98% |
 
-Known weak points: "SI/2026" read as "S1/2026" on scans (flagged, but not repaired); no poor scan passed without review; invoice number is the weakest value.
+| File type | Values right (1 / 2 / 3) | Passed (1 / 2 / 3) | Median time (1 / 3) |
+|---|---|---|---|
+| Digital PDF, 20 | 91% / 94% / 96% | 10 / 7 / 8 | 9.7 / 8.8 s |
+| Light scan, 20 | 90% / 94% / 91% | 6 / 6 / 2 | 10.2 / 9.3 s |
+| Poor scan, 10 | 80% / 90% / 82% | 0 / 0 / 1 | 15.4 / 16.0 s |
+| Excel or CSV form, 10 | 99% / 100% / 100% | 6 / 6 / 6 | 9.3 / 8.4 s |
+
+Known weak points: "SI/2026" read as "S1/2026" on scans (flagged, but not repaired); only 1 of 30 poor scans passed without review; invoice number is the weakest value (77–87%). A poor or mistaken number is usually flagged, so the cost is review time.
 
 ## 5. Speed and size
 
@@ -120,7 +126,7 @@ Keyword search scores zero by design here. It remains the right tool for names a
 ## 7. Limits of this evaluation
 
 - Synthetic documents; six layouts; English only.
-- 60 invoices per run give wide ranges. About 200–300 *passed* invoices with no error would be needed to claim an error rate near 1%.
+- 60 invoices per run give wide ranges. About 300 *passed* invoices with no error would be needed to claim an error rate below 1%.
 - The same person and tools made the documents, the label list and the system.
 - The goods on the invoices come from one list for all sets.
 - The Claude option was not measured.

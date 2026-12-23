@@ -1,6 +1,6 @@
 # Test results
 
-Run on 23 December 2026, macOS, Python 3.12.16: **129 passed, 0 failed.** 128 run with `python -m pytest -n 4 --dist loadfile` in about 30 seconds. One uses the real language model: `python -m pytest -m model`.
+Run on 23 December 2026, macOS, Python 3.12.16: **136 passed, 0 failed:** 129 for the service and 7 for the browser interface. 128 run with `python -m pytest -n 4 --dist loadfile` in about 30 seconds. One uses the real language model: `python -m pytest -m model`. The interface tests run with `npm test` in `frontend`.
 
 The tests use a real PostgreSQL and real files made during the test. Only the AI's answers are replaced, so that wrong answers can be tried on purpose.
 
@@ -12,6 +12,7 @@ The tests use a real PostgreSQL and real files made during the test. Only the AI
 | test_api.py | 18 | Upload to result, corrections, review queue, duplicates, search, export, roles, sign-in, deletion |
 | test_recovery.py | 10 | Killed worker, repeated steps, retries, failed parts run again |
 | test_values.py | 30 | Amounts, dates and currencies from different countries |
+| frontend/src/app.test.tsx | 7 | Upload with a refused file; reason shown; correction, conflict and approval; read-only role; amounts |
 
 ## Problems the tests and evaluation found, now fixed
 
@@ -23,4 +24,4 @@ The tests use a real PostgreSQL and real files made during the test. Only the AI
 - A ledger row was reported as a duplicate of the invoice it lists.
 - Hidden text in a PDF could change the supplier unnoticed.
 
-Not tested automatically: the browser interface (checked by hand), Docker, and the live Claude API.
+Checked by hand only: search, comparison and sign-in in the browser. Not tested: Docker and the live Claude API.
