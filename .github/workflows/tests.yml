@@ -34,4 +34,4 @@ jobs:
       - run: docker compose up -d
       - run: python3 scripts/smoke_test.py
       - if: failure()
-        run: docker compose ps -a && docker compose logs --tail 80
+        run: docker compose ps -a && docker compose logs --no-color --tail 30 api extractor
