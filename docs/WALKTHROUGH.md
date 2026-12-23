@@ -18,6 +18,6 @@ The video has to be recorded by the applicant. Prepare: run `python scripts/run.
 
 Questions to be ready for:
 
-- **Why not only a large model?** Show the table of versions in the evaluation: the checks catch errors at almost no cost.
+- **Why not only a large model?** Show the table of versions in the evaluation: the rules caught every planted fault, while the AI alone passed 30% of invoices with a wrong value.
 - **What breaks first at 10 times the volume?** The AI step. See the capacity section in the evaluation.
 - **What would you change?** Answer from your own view after using it.

@@ -18,6 +18,7 @@ from .values import amounts_in, date_order, key, name_key, parse_amount, parse_c
 
 AMOUNTS = ("subtotal", "discount", "shipping", "tax", "total")
 REQUIRED = ("invoice_number", "invoice_date", "supplier_name", "currency", "total")
+OTHER_NUMBER = re.compile(r"\bP\.?O\b|purchase|order|customer|client|account|contract|delivery|\bvat\b|tax\s*id", re.I)
 SECOND_OPINION = ("invoice_number", "invoice_date", "supplier_name", "customer_name", "subtotal", "tax", "total")
 EXPECTED = ("customer_name", "subtotal", "tax")  # reported when absent, but many receipts have none
 NAMES = {"invoice_number": "invoice number", "invoice_date": "invoice date", "supplier_name": "supplier",
@@ -126,6 +127,10 @@ def _field(f, a, lines, places, order, reread, second, evidence):
         near = context(lines, i, seg, raw)
         if rules.DATE_DECOY.search(near) and not re.search(rules.LABELS["invoice_date"], near, re.I):
             rec["problems"].append(problem("wrong_date_label", f"The date is next to “{near.strip()[:40]}”, so it may not be the invoice date."))
+    if f == "invoice_number":
+        near = context(lines, i, seg, raw)
+        if OTHER_NUMBER.search(near) and not re.search(rules.LABELS["invoice_number"], near, re.I) or re.match(r"P\.?O\b", raw):
+            rec["problems"].append(problem("wrong_number_label", f"“{raw}” looks like an order or customer number, not an invoice number."))
     if opinion and f in SECOND_OPINION:
         if agrees(f, rec["value"], opinion, order):
             rec["checks"].append("Matches the letterhead or label" if f in ("supplier_name", "customer_name") else "Matches the printed label")

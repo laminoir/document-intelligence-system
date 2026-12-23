@@ -6,7 +6,7 @@ The company receives thousands of invoices, receipts and spreadsheets a day. Peo
 
 I built a working system that does this from upload to export. Its main idea: **reading a document is not enough; the company has to know which results it can use without looking.** So every value keeps its place in the document, is tested by something other than the AI that produced it, and goes to a person with a stated reason when a test fails.
 
-@@RESULT@@
+**Result on 60 new synthetic invoices with unfamiliar layouts:** using the AI's answers directly, 30% of invoices contained a wrong value that nobody was told about. With all checks, 37% of invoices passed without review, and 3 of those 22 (14%) were wrong. All 19 planted faults were caught. I then fixed the cause and measured again on 60 new invoices: 32% passed, and 1 of 19 (5%) was wrong. The samples are small and no real invoices were available, so these are signs of how the system behaves, not a promise. All 62 files were processed; a typical invoice took about 10 seconds on one Apple M4 computer.
 
 ## 2. The problem behind the task
 
@@ -59,7 +59,19 @@ A document is opened, read page by page, split into invoices, extracted, checked
 | PDF–PDF and PDF–Excel cross-verification | `compare.py`, **Compare** page |
 | Security | "Security" in ARCHITECTURE.md |
 
-@@BODY@@
+## 5. What the measurements changed
+
+Details are in [EVALUATION.md](EVALUATION.md). Three findings changed the design:
+
+- **A bigger role for plain code.** The 4B model often left table numbers empty. Code reads tables that add up, which was more accurate and cut the AI time from about 16 to 10 seconds.
+- **Names needed a check of their own.** Arithmetic protects amounts, but not the supplier. Text hidden in two test PDFs changed the supplier, and both passed. Now the supplier is compared with the letterhead.
+- **Safety costs review time.** That comparison stopped the wrong suppliers but also sent 5 of 60 invoices to a person although nothing was wrong with them. Whether this is worth it depends on what a wrong payment costs, so it should be the company's decision.
+
+A 1% error rate among passed invoices is not claimed. Showing it would take several hundred passed invoices without an error.
+
+## 6. Where it stops
+
+One Apple M4 computer can process about 7,400 invoices a day. Reading is fast (about 430 scanned pages a minute). The AI step is the limit. If "thousands of documents" means thousands of 1,000-page files, that step needs a hosted model or GPU servers. The rest of the design stays as it is.
 
 ## 7. Bringing it into the company
 
@@ -91,7 +103,7 @@ The weeks are my planning estimate, not a measurement. The limit in step 2 is th
 ## 9. Next steps, in order of value
 
 1. Real labeled documents. Nothing else would teach more.
-2. A better reader for poor scans, the weakest part.
+2. A stronger model for names and invoice numbers, and a better reader for poor scans: the weakest parts today.
 3. Supplier history: a new bank account or an unusual amount is a strong sign of error or fraud.
 4. Matching line items across files.
 

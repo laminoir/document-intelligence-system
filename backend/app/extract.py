@@ -4,6 +4,7 @@ The model sees numbered lines and must answer with the text as printed plus the 
 from. It never converts, calculates or reformats; plain code does that afterwards. This keeps answers
 short and makes every value checkable against the document.
 """
+import atexit
 import hashlib
 import json
 import re
@@ -72,7 +73,9 @@ def _llama():
     path = settings().models_dir / settings().local_model
     if not path.exists():
         raise RuntimeError(f"Model file {path.name} is missing. Run scripts/get_models.py or set DOCINTEL_EXTRACTOR=rules.")
-    return Llama(str(path), n_ctx=8192, n_gpu_layers=-1, flash_attn=True, verbose=False, seed=1)
+    model = Llama(str(path), n_ctx=8192, n_gpu_layers=-1, flash_attn=True, verbose=False, seed=1)
+    atexit.register(model.close)  # otherwise llama.cpp aborts when the process ends on a Mac
+    return model
 
 
 @lru_cache

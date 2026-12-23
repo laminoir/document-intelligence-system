@@ -85,6 +85,16 @@ def test_missing_answer_stays_empty(ai):
     assert ("possibly_missed", "tax") in codes(issues)
 
 
+def test_order_number_is_not_accepted_as_invoice_number(monkeypatch, pdf, tmp_file):
+    """The one wrong invoice that passed in the second held-out run."""
+    from app.core import read_pages
+    r = dict(read_pages(tmp_file("a.pdf", pdf({"number": None}, notes=["Purchase order: PO-77310"])), "pdf", [1]))[1]
+    monkeypatch.setattr(settings(), "extractor", "local")
+    monkeypatch.setitem(extract.PROVIDERS, "local", lambda user, items=True: {"invoice_number": {"v": "PO-77310", "l": len(r.lines)}, "items": []})
+    fields, items, *_ = process_segment([{"number": 1, "lines": r.lines, "method": "text", "confidence": 1.0}], None)
+    assert ("wrong_number_label", "invoice_number") in codes(checks.validate(fields, items))
+
+
 def test_supplier_named_by_hidden_text_is_not_passed(monkeypatch, pdf, tmp_file):
     """Found in the held-out evaluation: the AI believed text inside the PDF that named another payee."""
     from app.core import read_pages

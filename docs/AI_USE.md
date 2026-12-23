@@ -26,7 +26,7 @@ The output is forced into the form by a grammar (local model) or structured outp
 
 ### What changed during tuning
 
-Tuning used only the 24 + 2 development files, never the test files.
+Prompt tuning used only the 24 + 2 tuning files, never the held-out files.
 
 | Version | Change | What happened |
 |---|---|---|

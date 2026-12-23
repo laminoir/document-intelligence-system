@@ -1,5 +1,7 @@
 # Architecture and database
 
+![Architecture](architecture.svg)
+
 ## How a document moves through the system
 
 ```mermaid
